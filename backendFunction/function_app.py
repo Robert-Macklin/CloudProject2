@@ -76,8 +76,8 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
                 "TopProtein": top_protein.to_dict(orient='records'),
                 "TopFat": top_fat.to_dict(orient='records'),
                 "TopCarbs": top_carbs.to_dict(orient='records'),
-                "Averages": avg_macros.to_dict(orient='records')
-            }
+                "Averages": avg_macros.reset_index().to_dict(orient="records")
+            },
         }
 
         return func.HttpResponse(
