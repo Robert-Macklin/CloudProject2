@@ -19,6 +19,7 @@ export default function Home() {
 
         const json: dietData = await res.json()
         setData(json);
+        console.log(json);
       }
       catch (err) {
         setError(err instanceof Error? err.message : "Something went wrong.");
@@ -41,7 +42,7 @@ export default function Home() {
     )
   }
 
-  if(error) {
+  if(error || !data) {
     return (
     <main className="p-4 flex flex-col gap-2">
       <Card title={"Error"}>
@@ -53,6 +54,9 @@ export default function Home() {
 
   return (
     <main className="p-4 flex flex-col gap-2">
+      <Card>
+        <p>{`The backend took ${data.metadata.executionTimeMs} ms to run.`}</p>
+      </Card>
       <Card title={"Graphs"}>
         <div></div>
       </Card>

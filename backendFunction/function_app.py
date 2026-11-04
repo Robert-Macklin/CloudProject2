@@ -20,7 +20,7 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
         container_name = "datasets"
         blob_name = "All_Diets.csv"
         logging.info(f'Retriving {blob_name} from {container_name}.')
-        connection_string = os.environ["AzureWebJobsStorage"]
+        connection_string = os.environ["DietConnectionStorage"]
         
 
         blob_service_client = BlobServiceClient.from_connection_string(connection_string)

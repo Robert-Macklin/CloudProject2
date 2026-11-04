@@ -18,13 +18,13 @@ export type averageRow = {
     "Fat(g)": number
 }
 
-export type metaData = {
+export type metadata = {
     executionTimeMs: number,
     HadError: boolean
 }
 
 export type dietData = {
-    metaData: metaData,
+    metadata: metadata,
     data: {
         RawData: dietRow[],
         TopProtein: dietRow[],
@@ -47,6 +47,10 @@ export async function GET() {
     }
 
     const data = await response.json();
+
+    if(data.metadata.HadError) {
+      throw new Error("Azure failed to load blob.")
+    }
 
     return NextResponse.json(data);
   } catch (error: any) {
