@@ -7,8 +7,8 @@ type cardProp = {
 
 const Card = ({title,children}: cardProp) => {
   return (
-    <div>
-        <h1>{title}</h1>
+    <div className='p-4 bg-slate-200 rounded-xl border-2 border-slate-300'>
+        <h1 className='text-slate-800 text-semibold text-xl'>{title}</h1>
         <div>{children}</div>
     </div>
   )
