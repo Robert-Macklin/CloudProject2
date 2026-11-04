@@ -48,10 +48,6 @@ export async function GET() {
 
     const data = await response.json();
 
-    if (data.metaData.HadError) {
-        throw new Error("Had an issue retriving data from the cloud.")
-    }
-
     return NextResponse.json(data);
   } catch (error: any) {
     console.error('Failed to proxy request to Azure Function:', error);
