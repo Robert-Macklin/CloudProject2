@@ -2,12 +2,55 @@
 import Image from "next/image";
 import Card from "./components/Card";
 import { useEffect, useMemo, useState } from "react";
-import { averageRow, dietData } from "./apicall/get-cvs/route";
 import DietItemRow from "./components/DietItemRow";
 import BarGraph from "./components/BarGraph";
 import PieGraph from "./components/PieGraph";
 import ScatterPlot from "./components/ScatterPlot";
 import ScatterGraph from "./components/ScatterPlot";
+
+export type dietRow = {
+    "Diet_type": string,
+    "Recipe_name": string,
+    "Cuisine_type": string,
+    "Protein(g)": number,
+    "Carbs(g)": number,
+    "Fat(g)": number,
+    "Extraction_day": string,
+    "Extraction_time": string
+}
+
+export type dietCounts = {
+    "diet_type": string,
+    "count": number,
+}
+
+export type averageRow = {
+    "Diet_type": string,
+    "Protein(g)": number,
+    "Carbs(g)": number,
+    "Fat(g)": number
+}
+
+export type cusineAmounts = {
+    Diet_type: string,
+    Cuisine_type: string,
+    Count: number
+}
+
+export type metadata = {
+    executionTimeMs: number,
+    HadError: boolean
+}
+
+export type dietData = {
+    metadata: metadata,
+    data: {
+        RawData: dietRow[],
+        Averages: averageRow[],
+        DietCounts: dietCounts[],
+        CusineAmounts: cusineAmounts[]
+    }
+}
 
 type dietTypes = "paleo"|"vegan"|"keto"|"mediterranean"|"dash"|"All"
 
@@ -74,13 +117,26 @@ export default function Home() {
 
   async function loadData() {
       try {
-        setLoading(true)
+        setLoading(true);
         setError("");
-        const res = await fetch("/apicall/get-cvs");
 
-        if (!res.ok) throw new Error('Failed to load data from blob.');
+      // Use NEXT_PUBLIC_ so the browser can read the environment variable
+        const azureFunctionUrl = process.env.NEXT_PUBLIC_AZURE_FUNCTION_URL || 'http://localhost:7071/';
 
-        const json: dietData = await res.json()
+        const res = await fetch(azureFunctionUrl, {
+          cache: 'no-store',
+        });
+
+        if (!res.ok) {
+          throw new Error(`Azure Function error: ${res.statusText}`);
+        }
+
+        const json: dietData = await res.json();
+
+        if (json.metadata.HadError) {
+          throw new Error("Azure failed to load blob. Please check if the csv exists.");
+        }
+
         setData(json);
       }
       catch (err) {

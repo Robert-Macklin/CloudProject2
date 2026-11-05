@@ -9,7 +9,7 @@ import {
   Legend, 
   ResponsiveContainer 
 } from 'recharts';
-import { averageRow } from '../apicall/get-cvs/route';
+import { averageRow } from '../page';
 
 type DietGraph = {
     data: averageRow[]
