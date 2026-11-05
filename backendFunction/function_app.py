@@ -54,8 +54,9 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
         diet_counts = df["Diet_type"].value_counts().reset_index()
         diet_counts.columns = ['diet_type','count']
 
-        #Heat Map
+        #Scatter Map
         cusine_amount = pd.crosstab(df["Diet_type"],df["Cuisine_type"]).reset_index()
+        melted_cusine = cusine_amount.melt(id_vars=['Diet_type'], var_name='Cuisine_type', value_name='Count')
         
 
         
@@ -73,7 +74,7 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
                 "RawData": df.to_dict(orient='records'),
                 "Averages": avg_macros.reset_index().to_dict(orient="records"),
                 "DietCounts": diet_counts.to_dict(orient="records"),
-                "CusineAmounts": cusine_amount.to_dict(orient="records"),
+                "CusineAmounts": melted_cusine.to_dict(orient="records"),
             },
         }
 
