@@ -47,6 +47,13 @@ export type dietData = {
 
 export async function GET() {
   try {
+    if (process.env.NEXT_PHASE === 'phase-production-build') {
+      return NextResponse.json({
+        metadata: { executionTimeMs: 0, HadError: false },
+        data: { RawData: [], Averages: [], DietCounts: [], CusineAmounts: [] }
+      });
+    }
+    
     const azureFunctionUrl = process.env.AZURE_FUNCTION_URL || 'http://localhost:7071/api/dietAppBackend';
 
     const response = await fetch(azureFunctionUrl, {
