@@ -27,9 +27,6 @@ export type dietData = {
     metadata: metadata,
     data: {
         RawData: dietRow[],
-        TopProtein: dietRow[],
-        TopFat: dietRow[],
-        TopCarbs: dietRow[],
         Averages: averageRow[]
     }
 }

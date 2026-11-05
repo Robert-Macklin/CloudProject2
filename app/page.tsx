@@ -2,8 +2,9 @@
 import Image from "next/image";
 import Card from "./components/Card";
 import { useEffect, useMemo, useState } from "react";
-import { dietData } from "./api/get-cvs/route";
+import { averageRow, dietData } from "./api/get-cvs/route";
 import DietItemRow from "./components/DietItemRow";
+import BarGraph from "./components/BarGraph";
 
 type dietTypes = "paleo"|"vegan"|"keto"|"mediterranean"|"dash"|"All"
 
@@ -19,6 +20,9 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const itemsPerPage = 10;
+
+  //Graph
+  const [graph, setGraph] = useState<averageRow[]>([]);
 
   const filteredData = useMemo(() => {
     if (!data) return [];
@@ -45,7 +49,21 @@ export default function Home() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery]);
+  }, [searchQuery,dietSelected]);
+
+  //Graph
+  useEffect(()=>{
+    if (!data) {
+      setGraph([]);
+      return
+    };
+    const aveRow = data.data.Averages.find((a)=> a.Diet_type.toLowerCase() == dietSelected);
+    if(!aveRow) {
+      setGraph([]);
+      return
+    }
+    setGraph([aveRow])
+  },[dietSelected])
 
   useEffect(()=>{
     async function loadData() {
@@ -110,9 +128,11 @@ export default function Home() {
           })}
         </div>
       </Card>
-      <Card title={"Graph"}>
-        <div></div>
-      </Card>
+      {dietSelected != "All" && (
+        <Card title={"Graph"}>
+          <BarGraph data={graph} />
+        </Card>
+      )}
       <Card title={"Search"}>
         <div className="flex flex-col w-full mb-4 border-b-2 border-slate-300 py-4 items-center">
           <input
