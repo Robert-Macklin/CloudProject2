@@ -49,7 +49,7 @@ export async function GET() {
     const data = await response.json();
 
     if(data.metadata.HadError) {
-      throw new Error("Azure failed to load blob.")
+      throw new Error("Azure failed to load blob. Please check if the csv exists.")
     }
 
     return NextResponse.json(data);

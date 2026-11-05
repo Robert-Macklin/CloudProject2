@@ -36,7 +36,7 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
         logging.info(f'Processing data from {blob_name}')
 
         df.dropna(inplace=True)
-        df.drop_duplicates(inplace=True)
+        df.drop_duplicates(inplace=True,subset=["Recipe_name"])
 
         df["Diet_type"] = df["Diet_type"].str.strip().str.title()
         df["Cuisine_type"] = df["Cuisine_type"].str.strip().str.title()
