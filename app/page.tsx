@@ -193,7 +193,7 @@ export default function Home() {
               <button
               key={o}
               onClick={()=>setDietSelected(o)}
-              className={"p-4 bg-gray-300 border-2 border-gray-500 rounded-xl " + (o == dietSelected ? "border-slate-500 bg-slate-800 text-slate-100" : "")}
+              className={"p-4 bg-gray-300 border-2 border-gray-500 rounded-xl font-semibold " + (o == dietSelected ? "border-slate-500 bg-slate-800 text-slate-100" : "")}
               >
                 {o}
               </button>
@@ -224,7 +224,7 @@ export default function Home() {
             <button
             onClick={()=>setCurrentPage((prev)=>Math.max(prev - 1, 1))}
             disabled={currentPage == 1}
-            className={"p-4 bg-gray-300 border-2 border-gray-500 rounded-xl " + (currentPage == 1 ? "opacity-50" : "")}
+            className={"p-4 bg-gray-300 border-2 border-gray-500 rounded-xl font-semibold " + (currentPage == 1 ? "opacity-50" : "")}
             >
               {"<"}
             </button>
@@ -232,7 +232,7 @@ export default function Home() {
             <button
             onClick={()=>setCurrentPage((prev)=>Math.min(prev + 1, totalPages))}
             disabled={currentPage == totalPages}
-            className={"p-4 bg-gray-300 border-2 border-gray-500 rounded-xl " + (currentPage == totalPages ? "opacity-50" : "")}
+            className={"p-4 bg-gray-300 border-2 border-gray-500 rounded-xl font-semibold " + (currentPage == totalPages ? "opacity-50" : "")}
             >
               {">"}
             </button>
