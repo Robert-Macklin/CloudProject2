@@ -41,6 +41,7 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
         df["Diet_type"] = df["Diet_type"].str.strip().str.title()
         df["Cuisine_type"] = df["Cuisine_type"].str.strip().str.title()
 
+        #Bar Graph
         avg_macros = (
         df.groupby("Diet_type")[
             ["Protein(g)", "Carbs(g)", "Fat(g)"]
@@ -49,23 +50,13 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
         .round(2)
         )
 
-        top_protein = (
-            df.sort_values("Protein(g)", ascending=False)
-            .groupby("Diet_type")
-            .head(5)
-        )
+        #Pie Chart
+        diet_counts = df["Diet_type"].value_counts().reset_index()
+        diet_counts.columns = ['diet_type','count']
 
-        top_carbs = (
-            df.sort_values("Carbs(g)", ascending=False)
-            .groupby("Diet_type")
-            .head(5)
-        )
-
-        top_fat = (
-            df.sort_values("Fat(g)", ascending=False)
-            .groupby("Diet_type")
-            .head(5)
-        )
+        #Scatter Plot
+        cusine_amount = pd.crosstab(df["Diet_type"],df["Cuisine_type"]).reset_index()
+        
 
         
         logging.info(f'Data from {blob_name} has been processed.')
@@ -80,10 +71,9 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
             },
             "data": {
                 "RawData": df.to_dict(orient='records'),
-                "TopProtein": top_protein.to_dict(orient='records'),
-                "TopFat": top_fat.to_dict(orient='records'),
-                "TopCarbs": top_carbs.to_dict(orient='records'),
-                "Averages": avg_macros.reset_index().to_dict(orient="records")
+                "Averages": avg_macros.reset_index().to_dict(orient="records"),
+                "DietCounts": diet_counts.to_dict(orient="records"),
+                "CusineAmounts": cusine_amount.to_dict(orient="records"),
             },
         }
 
