@@ -5,10 +5,15 @@ import { useEffect, useMemo, useState } from "react";
 import { dietData } from "./api/get-cvs/route";
 import DietItemRow from "./components/DietItemRow";
 
+type dietTypes = "paleo"|"vegan"|"keto"|"mediterranean"|"dash"|"All"
+
 export default function Home() {
   const [data,setData] = useState<dietData|null>(null);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState<string|null>();
+
+  const [dietSelected,setDietSelected] = useState<dietTypes>("All");
+  const allTypes: dietTypes[] = ["All","dash","keto","mediterranean","paleo","vegan"]
   
   //Pages
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -18,22 +23,25 @@ export default function Home() {
   const filteredData = useMemo(() => {
     if (!data) return [];
 
-    if (!searchQuery.trim()) return data.data.RawData;
+    const parsedData = dietSelected == "All" ? data.data.RawData : data.data.RawData.filter((row)=> row.Diet_type.toLowerCase() == dietSelected);
+
+    if (!searchQuery.trim()) return parsedData;
 
     const query = searchQuery.toLowerCase();
-    return data.data.RawData.filter((row) =>
+
+    return parsedData.filter((row) =>
       Object.values(row).some((value) =>
         String(value).toLowerCase().includes(query)
       )
     );
-  }, [data, searchQuery]);
+  }, [data, searchQuery,dietSelected]);
 
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
 
   const paginatedData = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
     return filteredData.slice(start, start + itemsPerPage);
-  }, [filteredData, currentPage]);
+  }, [filteredData, currentPage,dietSelected]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -83,17 +91,38 @@ export default function Home() {
   }
 
   return (
-    <main className="p-4 flex flex-col gap-2">
+    <main className="p-4 flex flex-col gap-2 max-w-2xl w-full">
       <Card>
         <p>{`The backend took ${data.metadata.executionTimeMs} ms to run.`}</p>
       </Card>
-      <Card title={"Graphs"}>
-        <div></div>
+      <Card title={"Diet Types"}>
+        <div  className="flex flex-row justify-center items-center gap-2">
+          {allTypes.map((o)=>{
+            return (
+              <button
+              key={o}
+              onClick={()=>setDietSelected(o)}
+              className={"p-4 bg-gray-300 border-2 border-gray-500 rounded-xl " + (o == dietSelected ? "border-slate-500 bg-slate-800 text-slate-100" : "")}
+              >
+                {o}
+              </button>
+            )
+          })}
+        </div>
       </Card>
-      <Card title={"Averages"}>
+      <Card title={"Graph"}>
         <div></div>
       </Card>
       <Card title={"Search"}>
+        <div className="flex flex-col w-full mb-4 border-b-2 border-slate-300 py-4 items-center">
+          <input
+            type="text"
+            placeholder="Search Diets"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-sm bg-slate-100"
+          />
+        </div>
         <div className="flex flex-col gap-2">
           {paginatedData.map((i)=>(<DietItemRow key={i.Recipe_name} itemRow={i}/>))}
         </div>
