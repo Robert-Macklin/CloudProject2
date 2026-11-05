@@ -34,6 +34,13 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
 
         ##Data processing
         logging.info(f'Processing data from {blob_name}')
+
+        df.dropna(inplace=True)
+        df.drop_duplicates(inplace=True)
+
+        df["Diet_type"] = df["Diet_type"].str.strip().str.title()
+        df["Cuisine_type"] = df["Cuisine_type"].str.strip().str.title()
+
         avg_macros = (
         df.groupby("Diet_type")[
             ["Protein(g)", "Carbs(g)", "Fat(g)"]
