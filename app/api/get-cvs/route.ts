@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 
-export const dynamic = 'force-dynamic'
-
 export type dietRow = {
     "Diet_type": string,
     "Recipe_name": string,
