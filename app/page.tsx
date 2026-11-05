@@ -164,6 +164,14 @@ export default function Home() {
       <Card title={"Error"}>
         <p>{error}</p>
       </Card>
+      <Card>
+          <div className="flex flex-col gap-2">
+            {data && (
+              <p className="text-slate-800 font-bold">{`The Azure Function took ${data.metadata.executionTimeMs} ms to run.`}</p>
+            )}
+            <button className="p-4 bg-gray-300 border-2 border-gray-500 rounded-xl" onClick={loadData}>Refresh</button>
+          </div>
+        </Card>
     </main>
     )
   }
