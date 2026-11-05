@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { averageRow, dietData } from "./api/get-cvs/route";
 import DietItemRow from "./components/DietItemRow";
 import BarGraph from "./components/BarGraph";
+import PieGraph from "./components/PieGraph";
 
 type dietTypes = "paleo"|"vegan"|"keto"|"mediterranean"|"dash"|"All"
 
@@ -109,11 +110,15 @@ export default function Home() {
   }
 
   return (
-    <main className="p-4 flex flex-col gap-2 max-w-2xl w-full">
-      <Card>
-        <p>{`The backend took ${data.metadata.executionTimeMs} ms to run.`}</p>
-      </Card>
-      <Card title={"Diet Types"}>
+    <main className="p-4 flex flex-row gap-2 w-full justify-center">
+      <div className="w-full flex flex-col max-w-2xl gap-2 ">
+        <Card title={"Recipes by Diet Type"}>
+          <PieGraph data={data.data.DietCounts}/>
+        </Card>
+      </div>
+      <div>
+        <div className="flex flex-col max-w-2xl gap-2 ">
+        <Card title={"Diet Types"}>
         <div  className="flex flex-row justify-center items-center gap-2">
           {allTypes.map((o)=>{
             return (
@@ -129,11 +134,11 @@ export default function Home() {
         </div>
       </Card>
       {dietSelected != "All" && (
-        <Card title={"Graph"}>
+        <Card title={`Graph of Macronutrients`}>
           <BarGraph data={graph} />
         </Card>
       )}
-      <Card title={"Search"}>
+      <Card title={`Search Recipes`}>
         <div className="flex flex-col w-full mb-4 border-b-2 border-slate-300 py-4 items-center">
           <input
             type="text"
@@ -165,6 +170,11 @@ export default function Home() {
             </button>
           </div>
         )}
+      </Card>
+      </div>
+      </div>
+      <Card>
+        <p>{`The backend took ${data.metadata.executionTimeMs} ms to run.`}</p>
       </Card>
     </main>
   );

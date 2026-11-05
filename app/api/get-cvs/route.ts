@@ -13,7 +13,7 @@ export type dietRow = {
 
 export type dietCounts = {
     "diet_type": string,
-    "counts": number,
+    "count": number,
 }
 
 export type averageRow = {
@@ -21,6 +21,12 @@ export type averageRow = {
     "Protein(g)": number,
     "Carbs(g)": number,
     "Fat(g)": number
+}
+
+export type cusineAmounts = {
+    Diet_type: string,
+    Cuisine_type: string,
+    Count: number
 }
 
 export type metadata = {
@@ -33,7 +39,8 @@ export type dietData = {
     data: {
         RawData: dietRow[],
         Averages: averageRow[],
-        DietCounts: dietCounts[]
+        DietCounts: dietCounts[],
+        CusineAmounts: cusineAmounts[]
     }
 }
 
