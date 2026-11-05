@@ -14,7 +14,7 @@ import {
   Sector,
   Cell
 } from 'recharts';
-import { dietCounts } from '../api/get-cvs/route';
+import { dietCounts } from '../apicall/get-cvs/route';
 
 type DietGraph = {
     data: dietCounts[]

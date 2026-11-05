@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { cusineAmounts } from '../api/get-cvs/route'
+import { cusineAmounts } from '../apicall/get-cvs/route'
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
 
 type scatterGraph = {

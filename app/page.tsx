@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Card from "./components/Card";
 import { useEffect, useMemo, useState } from "react";
-import { averageRow, dietData } from "./api/get-cvs/route";
+import { averageRow, dietData } from "./apicall/get-cvs/route";
 import DietItemRow from "./components/DietItemRow";
 import BarGraph from "./components/BarGraph";
 import PieGraph from "./components/PieGraph";

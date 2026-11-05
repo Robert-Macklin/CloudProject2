@@ -1,5 +1,5 @@
 import React from 'react'
-import { dietRow } from '../api/get-cvs/route'
+import { dietRow } from '../apicall/get-cvs/route'
 
 type itemRow = {
     itemRow: dietRow
