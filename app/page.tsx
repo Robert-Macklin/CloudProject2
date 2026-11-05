@@ -6,6 +6,8 @@ import { averageRow, dietData } from "./api/get-cvs/route";
 import DietItemRow from "./components/DietItemRow";
 import BarGraph from "./components/BarGraph";
 import PieGraph from "./components/PieGraph";
+import ScatterPlot from "./components/ScatterPlot";
+import ScatterGraph from "./components/ScatterPlot";
 
 type dietTypes = "paleo"|"vegan"|"keto"|"mediterranean"|"dash"|"All"
 
@@ -115,6 +117,12 @@ export default function Home() {
         <Card title={"Recipes by Diet Type"}>
           <PieGraph data={data.data.DietCounts}/>
         </Card>
+        <Card title={"Cuisine Coentration by Diet Type"}>
+          <ScatterGraph data={data.data.CusineAmounts} />
+        </Card>
+        <Card>
+          <p>{`The backend took ${data.metadata.executionTimeMs} ms to run.`}</p>
+        </Card>
       </div>
       <div>
         <div className="flex flex-col max-w-2xl gap-2 ">
@@ -173,9 +181,6 @@ export default function Home() {
       </Card>
       </div>
       </div>
-      <Card>
-        <p>{`The backend took ${data.metadata.executionTimeMs} ms to run.`}</p>
-      </Card>
     </main>
   );
 }
