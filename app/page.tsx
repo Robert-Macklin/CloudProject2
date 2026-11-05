@@ -76,7 +76,7 @@ export default function Home() {
       try {
         setLoading(true)
         setError("");
-        const res = await fetch("/api/get-cvs");
+        const res = await fetch("/apicall/get-cvs");
 
         if (!res.ok) throw new Error('Failed to load data from blob.');
 
