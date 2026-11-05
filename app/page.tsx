@@ -69,8 +69,12 @@ export default function Home() {
   },[dietSelected])
 
   useEffect(()=>{
-    async function loadData() {
+    loadData();
+  },[])
+
+  async function loadData() {
       try {
+        setLoading(true)
         setError("");
         const res = await fetch("/api/get-cvs");
 
@@ -78,7 +82,6 @@ export default function Home() {
 
         const json: dietData = await res.json()
         setData(json);
-        console.log(json);
       }
       catch (err) {
         setError(err instanceof Error? err.message : "Something went wrong.");
@@ -88,8 +91,6 @@ export default function Home() {
       }
     };
 
-    loadData();
-  },[])
 
   if(loading) {
     return (
@@ -114,14 +115,17 @@ export default function Home() {
   return (
     <main className="p-4 flex flex-row gap-2 w-full justify-center">
       <div className="w-full flex flex-col max-w-2xl gap-2 ">
+        <Card>
+          <div className="flex flex-col gap-2">
+            <p className="text-slate-800 font-bold">{`The Azure Function took ${data.metadata.executionTimeMs} ms to run.`}</p>
+            <button className="p-4 bg-gray-300 border-2 border-gray-500 rounded-xl" onClick={loadData}>Refresh</button>
+          </div>
+        </Card>
         <Card title={"Recipes by Diet Type"}>
           <PieGraph data={data.data.DietCounts}/>
         </Card>
         <Card title={"Cuisine Coentration by Diet Type"}>
           <ScatterGraph data={data.data.CusineAmounts} />
-        </Card>
-        <Card>
-          <p>{`The backend took ${data.metadata.executionTimeMs} ms to run.`}</p>
         </Card>
       </div>
       <div>
