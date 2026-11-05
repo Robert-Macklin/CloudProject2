@@ -54,7 +54,7 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
         diet_counts = df["Diet_type"].value_counts().reset_index()
         diet_counts.columns = ['diet_type','count']
 
-        #Scatter Plot
+        #Heat Map
         cusine_amount = pd.crosstab(df["Diet_type"],df["Cuisine_type"]).reset_index()
         
 
