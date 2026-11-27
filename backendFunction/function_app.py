@@ -17,7 +17,7 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
     start_time = time.perf_counter()
 
     try:
-        container_name = "datasets"
+        container_name = "cleaneddatasets"
         blob_name = "All_Diets.csv"
         logging.info(f'Retriving {blob_name} from {container_name}.')
         connection_string = os.environ["DietConnectionStorage"]
