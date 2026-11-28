@@ -2,7 +2,6 @@ import azure.functions as func
 import logging
 import json
 import io
-import csv
 import os
 import time
 import pandas as pd
@@ -11,7 +10,15 @@ from azure.storage.blob import BlobServiceClient
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
 @app.route(route="dietAppBackend")
-def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
+@app.cosmos_db_input(
+    arg_name="doc",
+    database_name="db-dietapp",
+    container_name="analysised-data",
+    connection="CosmosDBConnection",
+    id="summary-All_Diets.csv",
+    partition_key="summary-All_Diets.csv"
+)
+def dietAppBackend(req: func.HttpRequest, doc: func.DocumentList) -> func.HttpResponse:
     logging.info('Python HTTP trigger function processed a request to retrive and process csv.')
 
     start_time = time.perf_counter()
@@ -30,37 +37,19 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
         blob_data = download_stream.readall()
 
         df = pd.read_csv(io.BytesIO(blob_data))
+        raw_records = df.to_dict(orient="records")
         logging.info(f'{blob_name} retrieved!')
 
-        ##Data processing
-        logging.info(f'Processing data from {blob_name}')
-
-        df.dropna(inplace=True)
-        df.drop_duplicates(inplace=True,subset=["Recipe_name"])
-
-        df["Diet_type"] = df["Diet_type"].str.strip().str.title()
-        df["Cuisine_type"] = df["Cuisine_type"].str.strip().str.title()
-
-        #Bar Graph
-        avg_macros = (
-        df.groupby("Diet_type")[
-            ["Protein(g)", "Carbs(g)", "Fat(g)"]
-        ]
-        .mean()
-        .round(2)
-        )
-
-        #Pie Chart
-        diet_counts = df["Diet_type"].value_counts().reset_index()
-        diet_counts.columns = ['diet_type','count']
-
-        #Scatter Map
-        cusine_amount = pd.crosstab(df["Diet_type"],df["Cuisine_type"]).reset_index()
-        melted_cusine = cusine_amount.melt(id_vars=['Diet_type'], var_name='Cuisine_type', value_name='Count')
         
+        raw_summary = doc[0].get("data")
+        summary_item = json.loads(raw_summary) if isinstance(raw_summary, str) else raw_summary
+        logging.info(f'Stored data retrieved from Cosmos DB!')
 
+        combined_data = {
+            **summary_item,
+            "RawData": raw_records,
+        }
         
-        logging.info(f'Data from {blob_name} has been processed.')
         ##exceutionTime
         end_time = time.perf_counter()
         execution_time_ms = round((end_time - start_time) * 1000, 2)
@@ -70,12 +59,7 @@ def dietAppBackend(req: func.HttpRequest) -> func.HttpResponse:
                 "executionTimeMs": execution_time_ms,
                 "HadError": False
             },
-            "data": {
-                "RawData": df.to_dict(orient='records'),
-                "Averages": avg_macros.reset_index().to_dict(orient="records"),
-                "DietCounts": diet_counts.to_dict(orient="records"),
-                "CusineAmounts": melted_cusine.to_dict(orient="records"),
-            },
+            "data": combined_data
         }
 
         return func.HttpResponse(
