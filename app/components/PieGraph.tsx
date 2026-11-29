@@ -14,7 +14,7 @@ import {
   Sector,
   Cell
 } from 'recharts';
-import { dietCounts } from '../page';
+import { dietCounts } from './MainPage';
 
 type DietGraph = {
     data: dietCounts[]

@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { cusineAmounts } from '../page';
+import { cusineAmounts } from './MainPage';
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
 
 type scatterGraph = {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { dietRow } from '../page' 
+import { dietRow } from './MainPage';
 
 type itemRow = {
     itemRow: dietRow

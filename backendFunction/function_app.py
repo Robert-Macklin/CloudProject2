@@ -5,10 +5,13 @@ import io
 import os
 import time
 import pandas as pd
+import password_utild
 from azure.storage.blob import BlobServiceClient
+from azure.cosmos import CosmosClient
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
+##Get Data
 @app.route(route="dietAppBackend")
 @app.cosmos_db_input(
     arg_name="doc",
@@ -96,3 +99,97 @@ def dietAppBackend(req: func.HttpRequest, doc: func.DocumentList) -> func.HttpRe
                 "Access-Control-Allow-Methods": "GET, OPTIONS"
             }
         )
+
+##Register Passwprd
+@app.route(route="register",methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+@app.cosmos_db_output(arg_name="outdoc",
+    database_name="db-dietapp",
+    container_name="db-users",
+    connection="CosmosDBConnection",)
+def register(req: func.HttpRequest, outdoc: func.Out[func.Document]) -> func.HttpResponse:
+    try:
+        body = req.get_json()
+    except ValueError:
+        return func.HttpResponse("Invalid JSON body.", status_code=400)
+
+    username = (body.get("User") or "").strip()
+    password = body.get("Password") or ""
+
+    logging.info('JSON retrieved!')
+
+    if not username or len(password) < 8:
+        logging.info('Invalid Username or Password')
+        return func.HttpResponse("Username and a password with at least 8 characters are required.", status_code=400)
+
+    try:
+        hashedPassword = password_utild.hashPassword(password)
+    except ValueError as e:
+        return func.HttpResponse(str(e), status_code=400)
+
+    logging.info('Password Hashed')
+
+    doc = {
+        "id": username,
+        "User": username,
+        "HashedPassword": hashedPassword
+    }
+    outdoc.set(func.Document.from_json(json.dumps(doc)))
+    
+    logging.info('Account Saved')
+    return func.HttpResponse(
+        json.dumps({"ok":True,"User": username}),
+        status_code=201,
+        mimetype="application/json"
+    )
+
+_cosmos_container = None
+
+def getUsersConatiner():
+    global _cosmos_container
+    if _cosmos_container is None:
+        client = CosmosClient.from_connection_string(os.environ["CosmosDBConnection"])
+        db = client.get_database_client(os.environ["CosmosDBName"])
+        _cosmos_container = db.get_container_client(os.environ["CosmosDBContainer"])
+    return _cosmos_container
+
+@app.route(route="login", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+def login(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        body = req.get_json()
+    except ValueError:
+        return func.HttpResponse("Invalid JSON body.", status_code=400)
+
+    username = (body.get("User") or "").strip()
+    password = body.get("Password") or ""
+
+    
+    logging.info('JSON retrieved!')
+
+    if not username or not password:
+        logging.info('Invalid Username or Password')
+        return func.HttpResponse("Invalid Credentials.", status_code=400)
+
+    container = getUsersConatiner()
+    items = list(
+        container.query_items(
+            query="SELECT TOP 1 c.User, c.HashedPassword FROM c WHERE c.User = @user",
+            parameters=[{"name": "@user", "value": username}],
+            enable_cross_partition_query=True
+        )
+    )
+
+    
+
+    storedHash = items[0].get("HashedPassword","") if items else ""
+    logging.info(f'Hashed Password is: f{storedHash}')
+    isValid = password_utild.verifyPassword(password,storedHash)
+    logging.info(f'Passwords match? f{isValid}')
+
+    if not isValid:
+        return func.HttpResponse("Invalid Credentials.", status_code=400)
+
+    return func.HttpResponse(
+        json.dumps({"authenticated": True, "User": items[0]["User"]}),
+        status_code=200,
+        mimetype="application/json"
+    )
