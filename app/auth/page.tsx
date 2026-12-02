@@ -43,7 +43,7 @@ const AuthPage = () => {
                     <input
                     id="password"
                     name='password'
-                    type='text'
+                    type={state == "login" ? 'password' : 'text'}
                     required
                     autoComplete='password'
                     disabled={isPending}

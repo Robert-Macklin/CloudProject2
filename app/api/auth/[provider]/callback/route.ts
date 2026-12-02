@@ -41,7 +41,7 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
     const storedState = req.cookies.get("oauth_state")?.value;
 
     if (!code || !state || !storedState || state !== storedState) {
-    return NextResponse.redirect(`${origin}/auth?error=invalid_oauth_state`);
+        return NextResponse.redirect(`${origin}`);
     }
 
     let providerUserId = "";
@@ -51,38 +51,38 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
     try {
         if (provider === "github") {
         const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
-        method: "POST",
-        headers: {
+            method: "POST",
+            headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
-        },
-        body: JSON.stringify({
-            client_id: process.env.GITHUB_CLIENT_ID,
-            client_secret: process.env.GITHUB_CLIENT_SECRET,
-            code,
-            redirect_uri: callbackUrl,
-        }),
-        cache: "no-store",
+            },
+            body: JSON.stringify({
+                client_id: process.env.GITHUB_CLIENT_ID,
+                client_secret: process.env.GITHUB_CLIENT_SECRET,
+                code,
+                redirect_uri: callbackUrl,
+            }),
+            cache: "no-store",
         });
 
         const tokenData = (await tokenRes.json()) as { access_token?: string };
         if (!tokenData.access_token) {
-        return NextResponse.redirect(`${origin}/auth?error=github_token_failed`);
+            return NextResponse.redirect(`${origin}`)
         }
 
         const authHeaders = {
-        Authorization: `Bearer ${tokenData.access_token}`,
-        Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${tokenData.access_token}`,
+            Accept: "application/vnd.github+json",
         };
 
         const userRes = await fetch("https://api.github.com/user", {
-        headers: authHeaders,
-        cache: "no-store",
+            headers: authHeaders,
+            cache: "no-store",
         });
         const ghUser = (await userRes.json()) as {
-        id?: number;
-        login?: string;
-        email?: string | null;
+            id?: number,
+            login?: string,
+            email?: string | null,
         };
 
         if (!ghUser.id) {
@@ -91,19 +91,19 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
 
         email = ghUser.email ?? null;
         if (!email) {
-        const emailsRes = await fetch("https://api.github.com/user/emails", {
-            headers: authHeaders,
-            cache: "no-store",
-        });
+            const emailsRes = await fetch("https://api.github.com/user/emails", {
+                headers: authHeaders,
+                cache: "no-store",
+            });
         if (emailsRes.ok) {
             const emails = (await emailsRes.json()) as Array<{
-            email: string;
-            primary: boolean;
-            verified: boolean;
+                email: string;
+                primary: boolean;
+                verified: boolean;
             }>;
             const primary = emails.find((e) => e.primary && e.verified) ?? emails[0];
-            email = primary?.email ?? null;
-        }
+                email = primary?.email ?? null;
+            }
         }
 
         providerUserId = String(ghUser.id);

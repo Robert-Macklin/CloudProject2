@@ -9,7 +9,7 @@ async function UserStatus() {
     return 
   }
   return (
-    <div className="flex w-2xl justify-between">
+    <div className="flex w-2xl justify-end gap-2">
       <div className="flex items-center">
         <div className="w-10 h-10 bg-slate-700 rounded-full border-2 border-slate-200 flex justify-center items-center">
           <p className="font-semibold text-center text-slate-200 text-center">{username[0]}</p>
