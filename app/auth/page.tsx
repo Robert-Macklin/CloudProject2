@@ -69,6 +69,9 @@ const AuthPage = () => {
                     }
                 </button>
             </form>
+            <div className='mt-6 pt-4 border-t border-slate-400 flex flex-col'>
+                    <a href='/api/auth/github/start' className='p-3 text-center bg-slate-800 text-slate-100 rounded-xl font-semibold'>Contiune With GitHub</a>
+            </div>
         </Card>
     </main>
   )

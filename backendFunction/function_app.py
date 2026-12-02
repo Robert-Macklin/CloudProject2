@@ -5,7 +5,7 @@ import io
 import os
 import time
 import pandas as pd
-import password_utild
+import utild
 from azure.storage.blob import BlobServiceClient
 from azure.cosmos import CosmosClient
 
@@ -122,7 +122,7 @@ def register(req: func.HttpRequest, outdoc: func.Out[func.Document]) -> func.Htt
         return func.HttpResponse("Username and a password with at least 8 characters are required.", status_code=400)
 
     try:
-        hashedPassword = password_utild.hashPassword(password)
+        hashedPassword = utild.hashPassword(password)
     except ValueError as e:
         return func.HttpResponse(str(e), status_code=400)
 
@@ -182,7 +182,7 @@ def login(req: func.HttpRequest) -> func.HttpResponse:
 
     storedHash = items[0].get("HashedPassword","") if items else ""
     logging.info(f'Hashed Password is: f{storedHash}')
-    isValid = password_utild.verifyPassword(password,storedHash)
+    isValid = utild.verifyPassword(password,storedHash)
     logging.info(f'Passwords match? f{isValid}')
 
     if not isValid:
@@ -192,4 +192,65 @@ def login(req: func.HttpRequest) -> func.HttpResponse:
         json.dumps({"authenticated": True, "User": items[0]["User"]}),
         status_code=200,
         mimetype="application/json"
+    )
+
+@app.route(route="oauth-login", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+def oauth_login(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        body = req.get_json()
+    except ValueError:
+        return func.HttpResponse("Invalid JSON body.", status_code=400)
+    provider = (body.get("provider") or "").strip().lower()
+    providerUserId = str(body.get("providerUserId") or "").strip()
+    email = (body.get("email") or "").strip() or None
+    suggestedUsername = (body.get("suggestedUsername") or "").strip()
+
+    if not provider or not providerUserId:
+        return func.HttpResponse("provider and providerUserId are required.", status_code=400)
+
+    oauth_key = f"{provider}:{providerUserId}"
+    container = getUsersConatiner()
+
+    logging.info(f"Container optained")
+
+    matched = list(
+        container.query_items(
+            query="SELECT TOP 1 c.id, c.User FROM c WHERE c.OAuthProviderKey = @oauthKey",
+            parameters=[{"name": "@oauthKey", "value": oauth_key}],
+            enable_cross_partition_query=True,
+        )
+    )
+    
+    logging.info(f"Matched List optained")
+
+    if matched:
+        resolved_user = matched[0].get("User") or matched[0].get("id")
+        return func.HttpResponse(
+            json.dumps({"authenticated": True, "User": resolved_user}),
+            status_code=200,
+            mimetype="application/json",
+        )
+    
+    
+    logging.info(f"Creating new doc.")
+
+    username = utild.resolveUniqueName(container, suggestedUsername or email or oauth_key, oauth_key)
+    doc = {
+        "id": username,
+        "User": username,
+        "HashedPassword": None,
+        "AuthProvider": provider,
+        "OAuthProviderKey": oauth_key,
+        "Email": email,
+    }
+    
+    logging.info(f"doc created.")
+    
+    container.create_item(body=doc)
+
+    logging.info(f"OAuth user created/logged in: {username} ({oauth_key})")
+    return func.HttpResponse(
+        json.dumps({"authenticated": True, "User": username}),
+        status_code=200,
+        mimetype="application/json",
     )

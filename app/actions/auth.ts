@@ -8,7 +8,7 @@ export type AuthFromState = {
     success: string | null;
 }
 
-function getFunctionConfig() {
+export async function getFunctionConfig() {
     const BASE_URL = process.env.NEXT_PUBLIC_AZURE_FUNCTION_URL;
     const FUNCTION_KEY = process.env.AZURE_FUNCTIONS_KEY;
 
@@ -19,7 +19,7 @@ function getFunctionConfig() {
 }
 
 async function postToFunction(route: "register" | "login", payload: {User:string; Password: string}) {
-    const {BASE_URL,FUNCTION_KEY} = getFunctionConfig()
+    const {BASE_URL,FUNCTION_KEY} = await getFunctionConfig()
     const res = await fetch(`${BASE_URL}${route}`, {
     method: "POST",
     headers: {
@@ -51,7 +51,7 @@ export async function signupAction(_prevState: AuthFromState, formData: FormData
 
     const result = await postToFunction("register", {User: username, Password: password});
 
-    if (!result.ok || !result.parsed?.authentucated) {
+    if (!result.ok) {
         return {error: result.rawText || "Could not create account.", success: null}
     }
 
