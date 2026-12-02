@@ -40,7 +40,7 @@ def dietAppBackend(req: func.HttpRequest, doc: func.DocumentList) -> func.HttpRe
         blob_data = download_stream.readall()
 
         df = pd.read_csv(io.BytesIO(blob_data))
-        raw_records = df.to_dict(orient="records")
+        rawRecords = df.to_dict(orient="records")
         logging.info(f'{blob_name} retrieved!')
 
         
@@ -48,9 +48,9 @@ def dietAppBackend(req: func.HttpRequest, doc: func.DocumentList) -> func.HttpRe
         summary_item = json.loads(raw_summary) if isinstance(raw_summary, str) else raw_summary
         logging.info(f'Stored data retrieved from Cosmos DB!')
 
-        combined_data = {
+        combinedData = {
             **summary_item,
-            "RawData": raw_records,
+            "RawData": rawRecords,
         }
         
         ##exceutionTime
@@ -62,7 +62,7 @@ def dietAppBackend(req: func.HttpRequest, doc: func.DocumentList) -> func.HttpRe
                 "executionTimeMs": execution_time_ms,
                 "HadError": False
             },
-            "data": combined_data
+            "data": combinedData
         }
 
         return func.HttpResponse(
