@@ -27,17 +27,16 @@ def process_and_split_csv(
     logging.info(f"Event Grid triggered: subject={event.subject}, url={blob_url}")
 
     try:
-        conn_str = os.environ["DietConnectionStorage"]
-        blob_service = BlobServiceClient.from_connection_string(conn_str)
+        connectionString = os.environ["DietConnectionStorage"]
+        blobService = BlobServiceClient.from_connection_string(connectionString)
 
-        # Example subject format: /blobServices/default/containers/datasets/blobs/<name>
         parts = event.subject.split("/blobs/", 1)
         blob_name = parts[1] if len(parts) == 2 else blob_url.rsplit("/", 1)[-1]
 
-        blob_client = blob_service.get_blob_client(container="datasets", blob=blob_name)
-        blob_data = blob_client.download_blob().readall()
+        blob_client = blobService.get_blob_client(container="datasets", blob=blob_name)
+        blobData = blob_client.download_blob().readall()
 
-        df = pd.read_csv(io.BytesIO(blob_data))
+        df = pd.read_csv(io.BytesIO(blobData))
         logging.info(f"{blob_name} retrieved!")
 
         df.dropna(inplace=True)
@@ -48,10 +47,10 @@ def process_and_split_csv(
         csv_buffer = io.StringIO()
         df.to_csv(csv_buffer, index=False)
 
-        cleaned_blob_client = blob_service.get_blob_client(
+        cleanedBlobClient = blobService.get_blob_client(
             container="cleaneddatasets", blob=blob_name
         )
-        cleaned_blob_client.upload_blob(
+        cleanedBlobClient.upload_blob(
             csv_buffer.getvalue().encode("utf-8"), overwrite=True
         )
 
@@ -69,7 +68,7 @@ def process_and_split_csv(
             id_vars=["Diet_type"], var_name="Cuisine_type", value_name="Count"
         )
 
-        summary_doc = {
+        summaryDoc = {
             "id": f"summary-{blob_name}",
             "source_blob": blob_name,
             "cleaned_blob": f"cleaneddatasets/{blob_name}",
@@ -81,7 +80,7 @@ def process_and_split_csv(
             },
         }
 
-        outputdoc.set(json.dumps(summary_doc, allow_nan=False))
+        outputdoc.set(json.dumps(summaryDoc, allow_nan=False))
         logging.info(f"Saved cleaned blob and Cosmos DB summary for {blob_name}.")
     except Exception as e:
         logging.error(f"Failed to process CSV from Event Grid event: {str(e)}")
