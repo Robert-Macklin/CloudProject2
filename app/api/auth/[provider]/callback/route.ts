@@ -53,7 +53,7 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
         const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
             method: "POST",
             headers: {
-            "Content-Type": "application/json",
+                "Content-Type": "application/json",
             Accept: "application/json",
             },
             body: JSON.stringify({
