@@ -16,8 +16,8 @@ async function syncOAuthUserWithAzure(payload: {
     const res = await fetch(`${BASE_URL}oauth-login`, {
         method: "POST",
         headers: {
-        "Content-Type": "application/json",
-        "x-functions-key": FUNCTION_KEY,
+            "Content-Type": "application/json",
+            "x-functions-key": FUNCTION_KEY,
         },
         body: JSON.stringify(payload),
         cache: "no-store",
@@ -50,19 +50,19 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
 
     try {
         if (provider === "github") {
-        const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            Accept: "application/json",
-            },
-            body: JSON.stringify({
-                client_id: process.env.GITHUB_CLIENT_ID,
-                client_secret: process.env.GITHUB_CLIENT_SECRET,
-                code,
-                redirect_uri: callbackUrl,
-            }),
-            cache: "no-store",
+            const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                Accept: "application/json",
+                },
+                body: JSON.stringify({
+                    client_id: process.env.GITHUB_CLIENT_ID,
+                    client_secret: process.env.GITHUB_CLIENT_SECRET,
+                    code,
+                    redirect_uri: callbackUrl,
+                }),
+                cache: "no-store",
         });
 
         const tokenData = (await tokenRes.json()) as { access_token?: string };
