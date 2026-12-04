@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto"
 
-function getOrigin(req:NextRequest) {
-    return process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin
+export function getOrigin(req:NextRequest) {
+    return req.nextUrl.origin //process.env.NEXT_PUBLIC_APP_URL || 
 }
 
 export async function GET(req:NextRequest, context: {params: Promise<{provider:string}>}) {
