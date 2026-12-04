@@ -38,6 +38,7 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
     const storedState = req.cookies.get("oauth_state")?.value;
 
     if (!code || !state || !storedState || state !== storedState) {
+        console.log("Code failed.");
         return NextResponse.redirect(`${origin}`);
     }
 
@@ -64,6 +65,7 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
 
             const tokenData = (await tokenRes.json()) as { access_token?: string };
             if (!tokenData.access_token) {
+                console.log("Token failed.");
                 return NextResponse.redirect(`${origin}`)
             }
 
@@ -83,6 +85,7 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
             };
 
             if (!ghUser.id) {
+                console.log("User failed.");
                 return NextResponse.redirect(`${origin}`)
             }
 
@@ -116,6 +119,7 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
         });
 
         if (!sessionUsername) {
+            console.log("Session failed.");
             return NextResponse.redirect(`${origin}`)
         }
 
@@ -130,7 +134,8 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
         });
 
         return res;
-    } catch {
+    } catch(e) {
+        console.log(e instanceof Error ? e.message : "");
         return NextResponse.redirect(`${origin}`)
     }
 }
