@@ -1,9 +1,6 @@
 import { getFunctionConfig } from "@/app/actions/auth";
 import { NextRequest, NextResponse } from "next/server";
-
-function getOrigin(req:NextRequest) {
-    return process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin
-}
+import { getOrigin } from "../start/route";
 
 async function syncOAuthUserWithAzure(payload: {
     provider: string,
