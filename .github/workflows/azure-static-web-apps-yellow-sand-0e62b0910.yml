@@ -30,7 +30,7 @@ jobs:
           # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
           app_location: "/" # App source code path
           api_location: "" # Api source code path - optional
-          output_location: "out" # Built app content directory - optional
+          output_location: "" # Built app content directory - optional
           ###### End of Repository/Build Configurations ######
         env:
           NEXT_PUBLIC_AZURE_FUNCTION_URL: https://dietappbackend-bwf5dmghbxesfybu.canadacentral-01.azurewebsites.net/api/dietAppBackend
