@@ -63,51 +63,51 @@ export async function GET(req:NextRequest, context: {params: Promise<{provider:s
                     redirect_uri: callbackUrl,
                 }),
                 cache: "no-store",
-        });
+            });
 
-        const tokenData = (await tokenRes.json()) as { access_token?: string };
-        if (!tokenData.access_token) {
-            return NextResponse.redirect(`${origin}`)
-        }
+            const tokenData = (await tokenRes.json()) as { access_token?: string };
+            if (!tokenData.access_token) {
+                return NextResponse.redirect(`${origin}`)
+            }
 
-        const authHeaders = {
-            Authorization: `Bearer ${tokenData.access_token}`,
-            Accept: "application/vnd.github+json",
-        };
+            const authHeaders = {
+                Authorization: `Bearer ${tokenData.access_token}`,
+                Accept: "application/vnd.github+json",
+            };
 
-        const userRes = await fetch("https://api.github.com/user", {
-            headers: authHeaders,
-            cache: "no-store",
-        });
-        const ghUser = (await userRes.json()) as {
-            id?: number,
-            login?: string,
-            email?: string | null,
-        };
-
-        if (!ghUser.id) {
-            return NextResponse.redirect(`${origin}`)
-        }
-
-        email = ghUser.email ?? null;
-        if (!email) {
-            const emailsRes = await fetch("https://api.github.com/user/emails", {
+            const userRes = await fetch("https://api.github.com/user", {
                 headers: authHeaders,
                 cache: "no-store",
             });
-        if (emailsRes.ok) {
-            const emails = (await emailsRes.json()) as Array<{
-                email: string;
-                primary: boolean;
-                verified: boolean;
-            }>;
-            const primary = emails.find((e) => e.primary && e.verified) ?? emails[0];
-                email = primary?.email ?? null;
-            }
-        }
+            const ghUser = (await userRes.json()) as {
+                id?: number,
+                login?: string,
+                email?: string | null,
+            };
 
-        providerUserId = String(ghUser.id);
-        suggestedUsername = ghUser.login || email?.split("@")[0] || `gh_${ghUser.id}`;
+            if (!ghUser.id) {
+                return NextResponse.redirect(`${origin}`)
+            }
+
+            email = ghUser.email ?? null;
+            if (!email) {
+                const emailsRes = await fetch("https://api.github.com/user/emails", {
+                    headers: authHeaders,
+                    cache: "no-store",
+                });
+            if (emailsRes.ok) {
+                const emails = (await emailsRes.json()) as Array<{
+                    email: string;
+                    primary: boolean;
+                    verified: boolean;
+                }>;
+                const primary = emails.find((e) => e.primary && e.verified) ?? emails[0];
+                    email = primary?.email ?? null;
+                }
+            }
+
+            providerUserId = String(ghUser.id);
+            suggestedUsername = ghUser.login || email?.split("@")[0] || `gh_${ghUser.id}`;
         } else {
             return NextResponse.redirect(`${origin}`)
         }
