@@ -24,42 +24,42 @@ app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 def dietAppBackend(req: func.HttpRequest, doc: func.DocumentList) -> func.HttpResponse:
     logging.info('Python HTTP trigger function processed a request to retrive and process csv.')
 
-    start_time = time.perf_counter()
+    startTime = time.perf_counter()
 
     try:
-        container_name = "cleaneddatasets"
-        blob_name = "All_Diets.csv"
-        logging.info(f'Retriving {blob_name} from {container_name}.')
-        connection_string = os.environ["DietConnectionStorage"]
+        containerName = "cleaneddatasets"
+        blobName = "All_Diets.csv"
+        logging.info(f'Retriving {blobName} from {containerName}.')
+        connectionString = os.environ["DietConnectionStorage"]
         
 
-        blob_service_client = BlobServiceClient.from_connection_string(connection_string)
-        blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
+        blobServiceClient = BlobServiceClient.from_connection_string(connectionString)
+        blobClient = blobServiceClient.get_blob_client(container=containerName, blob=blobName)
 
-        download_stream = blob_client.download_blob()
-        blob_data = download_stream.readall()
+        downloadStream = blobClient.download_blob()
+        blobData = downloadStream.readall()
 
-        df = pd.read_csv(io.BytesIO(blob_data))
+        df = pd.read_csv(io.BytesIO(blobData))
         rawRecords = df.to_dict(orient="records")
-        logging.info(f'{blob_name} retrieved!')
+        logging.info(f'{blobName} retrieved!')
 
         
-        raw_summary = doc[0].get("data")
-        summary_item = json.loads(raw_summary) if isinstance(raw_summary, str) else raw_summary
+        rawSummary = doc[0].get("data")
+        summaryItem = json.loads(rawSummary) if isinstance(rawSummary, str) else rawSummary
         logging.info(f'Stored data retrieved from Cosmos DB!')
 
         combinedData = {
-            **summary_item,
+            **summaryItem,
             "RawData": rawRecords,
         }
         
         ##exceutionTime
-        end_time = time.perf_counter()
-        execution_time_ms = round((end_time - start_time) * 1000, 2)
+        endTime = time.perf_counter()
+        executionTimeMs = round((endTime - startTime) * 1000, 2)
 
         response_payload = {
             "metadata": {
-                "executionTimeMs": execution_time_ms,
+                "executionTimeMs": executionTimeMs,
                 "HadError": False
             },
             "data": combinedData
@@ -79,12 +79,12 @@ def dietAppBackend(req: func.HttpRequest, doc: func.DocumentList) -> func.HttpRe
         logging.error(f"Failed to read CSV from blob: {str(e)}")
 
         ##exceutionTime
-        end_time = time.perf_counter()
-        execution_time_ms = round((end_time - start_time) * 1000, 2)
+        endTime = time.perf_counter()
+        executionTimeMs = round((endTime - startTime) * 1000, 2)
         
         error_payload = {
             "metadata": {
-                    "executionTimeMs": execution_time_ms,
+                    "executionTimeMs": executionTimeMs,
                     "HadError": True
             },
             "error": str(e)
@@ -224,9 +224,9 @@ def oauth_login(req: func.HttpRequest) -> func.HttpResponse:
     logging.info(f"Matched List optained")
 
     if matched:
-        resolved_user = matched[0].get("User") or matched[0].get("id")
+        resolvedUser = matched[0].get("User") or matched[0].get("id")
         return func.HttpResponse(
-            json.dumps({"authenticated": True, "User": resolved_user}),
+            json.dumps({"authenticated": True, "User": resolvedUser}),
             status_code=200,
             mimetype="application/json",
         )
