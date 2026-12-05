@@ -187,7 +187,7 @@ export default function MainPage() {
         <Card title={"Recipes by Diet Type"}>
           <PieGraph data={data.data.DietCounts}/>
         </Card>
-        <Card title={"Cuisine Coentration by Diet Type"}>
+        <Card title={"Cuisine Concentration by Diet Type"}>
           <ScatterGraph data={data.data.CusineAmounts} />
         </Card>
       </div>
