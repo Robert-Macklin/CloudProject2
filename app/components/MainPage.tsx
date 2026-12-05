@@ -20,7 +20,7 @@ export type dietRow = {
 }
 
 export type dietCounts = {
-    "diet_type": string,
+    "Diet_type": string,
     "count": number,
 }
 

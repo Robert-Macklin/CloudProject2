@@ -48,7 +48,7 @@ def process_and_split_csv(
         df.to_csv(csv_buffer, index=False)
 
         cleanedBlobClient = blobService.get_blob_client(
-            container="cleaneddatasets", blob=blob_name
+            container="cleaneddatasets", blob="All_Diets.csv"
         )
         cleanedBlobClient.upload_blob(
             csv_buffer.getvalue().encode("utf-8"), overwrite=True
@@ -69,9 +69,9 @@ def process_and_split_csv(
         )
 
         summaryDoc = {
-            "id": f"summary-{blob_name}",
+            "id": f"summary-All_Diets.csv",
             "source_blob": blob_name,
-            "cleaned_blob": f"cleaneddatasets/{blob_name}",
+            "cleaned_blob": f"cleaneddatasets/All_Diets.csv",
             "row_count": len(df),
             "data": {
                 "Averages": json.loads(avg_macros.reset_index().to_json(orient="records")),

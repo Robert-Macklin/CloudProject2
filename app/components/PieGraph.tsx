@@ -50,7 +50,7 @@ const PieGraph = ({data}:DietGraph) => {
           <Pie
             data={data}
             dataKey="count"
-            nameKey="diet_type"
+            nameKey="Diet_type"
             cx="50%"
             cy="50%"
             outerRadius={100}
